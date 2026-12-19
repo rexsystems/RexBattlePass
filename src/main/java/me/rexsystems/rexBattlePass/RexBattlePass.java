@@ -41,7 +41,7 @@ public final class RexBattlePass extends JavaPlugin {
     /**
      * bStats plugin id. Create the plugin on bstats.org and put its id here; 0 keeps metrics off.
      */
-    private static final int BSTATS_PLUGIN_ID = 0;
+    private static final int BSTATS_PLUGIN_ID = 36148;
     private static final long MINUTE_TICKS = 20L * 60L;
 
     private ConfigManager configManager;
