@@ -1,0 +1,15 @@
+{
+  "title": "RexBattlePass",
+  "slug": "rexbattlepass",
+  "summary": "A seasonal battle pass for Paper, Purpur and Folia. Players earn XP from challenges and everyday play, climb tiers and claim free and premium rewards. Seasons start and end on their own.",
+  "categories": [
+    "game-mechanics",
+    "economy"
+  ],
+  "loaders": [
+    "paper",
+    "purpur",
+    "folia"
+  ],
+  "min_game_version": "1.21"
+}
