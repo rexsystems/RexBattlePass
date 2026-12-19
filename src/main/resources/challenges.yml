@@ -1,0 +1,370 @@
+# Challenges. Daily and weekly challenges are picked at random for each player from their pool
+# (how many is set in config.yml). Season challenges are the same for everyone and last the whole season.
+# This file is never changed by updates. Run /bp reload after editing.
+#
+# Keys for each challenge:
+#   type: BREAK_BLOCK, PLACE_BLOCK, KILL_MOB, KILL_PLAYER, FISH, CRAFT, SMELT, ENCHANT, BREED, TAME, SHEAR,
+#         CONSUME, HARVEST (ripe crops), TRADE (villagers), WALK (blocks), PLAY_TIME (minutes), GAIN_XP (points),
+#         CUSTOM (moved only by "/bp admin progress <player> custom <target> <amount>", for other plugins)
+#   targets: material or entity names that count. Leave out to count anything. * matches any text: "*_LOG".
+#   amount: how many to reach
+#   xp: battle pass XP for finishing it
+#   weight: how often it is picked compared to others in its pool (0 = never). Not used for season challenges.
+#   name, description, icon: how it looks in /bp challenges. {amount} works in the description.
+#   permission: only players with this permission get it (optional)
+#   premium: true = only premium pass holders get it (optional)
+#   worlds: only count progress in these worlds (optional)
+#   rewards: optional extra reward, same keys as tier rewards in seasons.yml
+
+daily:
+  miner:
+    type: BREAK_BLOCK
+    targets: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF]
+    amount: 256
+    xp: 400
+    weight: 10
+    name: "<gray>Miner"
+    icon: STONE_PICKAXE
+    description:
+      - "<gray>Break {amount} stone blocks."
+  lumberjack:
+    type: BREAK_BLOCK
+    targets: ["*_LOG", "*_STEM"]
+    amount: 64
+    xp: 400
+    weight: 10
+    name: "<#b5835a>Lumberjack"
+    icon: IRON_AXE
+    description:
+      - "<gray>Chop {amount} logs."
+  ore-hunter:
+    type: BREAK_BLOCK
+    targets: ["*_ORE", ANCIENT_DEBRIS]
+    amount: 40
+    xp: 500
+    weight: 8
+    name: "<aqua>Ore Hunter"
+    icon: IRON_ORE
+    description:
+      - "<gray>Mine {amount} ores of any kind."
+  farmer:
+    type: HARVEST
+    targets: [WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART, COCOA]
+    amount: 128
+    xp: 400
+    weight: 10
+    name: "<yellow>Farmer"
+    icon: WHEAT
+    description:
+      - "<gray>Harvest {amount} ripe crops."
+  zombie-slayer:
+    type: KILL_MOB
+    targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER]
+    amount: 30
+    xp: 450
+    weight: 9
+    name: "<dark_green>Zombie Slayer"
+    icon: ROTTEN_FLESH
+    description:
+      - "<gray>Kill {amount} zombies."
+  skeleton-hunter:
+    type: KILL_MOB
+    targets: [SKELETON, STRAY, BOGGED]
+    amount: 25
+    xp: 450
+    weight: 8
+    name: "<white>Bone Collector"
+    icon: BONE
+    description:
+      - "<gray>Kill {amount} skeletons."
+  creeper-control:
+    type: KILL_MOB
+    targets: [CREEPER]
+    amount: 15
+    xp: 500
+    weight: 6
+    name: "<green>Creeper Control"
+    icon: GUNPOWDER
+    description:
+      - "<gray>Kill {amount} creepers."
+  angler:
+    type: FISH
+    amount: 20
+    xp: 450
+    weight: 8
+    name: "<aqua>Angler"
+    icon: FISHING_ROD
+    description:
+      - "<gray>Catch {amount} things while fishing."
+  builder:
+    type: PLACE_BLOCK
+    amount: 300
+    xp: 350
+    weight: 7
+    name: "<gold>Builder"
+    icon: BRICKS
+    description:
+      - "<gray>Place {amount} blocks."
+  baker:
+    type: CRAFT
+    targets: [BREAD, CAKE, COOKIE, PUMPKIN_PIE]
+    amount: 32
+    xp: 350
+    weight: 6
+    name: "<#e0b36b>Baker"
+    icon: BREAD
+    description:
+      - "<gray>Craft {amount} bread, cookies, cakes or pies."
+  smelter:
+    type: SMELT
+    amount: 64
+    xp: 350
+    weight: 6
+    name: "<red>Smelter"
+    icon: FURNACE
+    description:
+      - "<gray>Take {amount} items out of a furnace."
+  rancher:
+    type: BREED
+    amount: 10
+    xp: 350
+    weight: 6
+    name: "<#d9a066>Rancher"
+    icon: WHEAT_SEEDS
+    description:
+      - "<gray>Breed {amount} animals."
+  traveler:
+    type: WALK
+    amount: 2000
+    xp: 350
+    weight: 6
+    name: "<green>Traveler"
+    icon: LEATHER_BOOTS
+    description:
+      - "<gray>Walk {amount} blocks."
+  online:
+    type: PLAY_TIME
+    amount: 60
+    xp: 400
+    weight: 8
+    name: "<yellow>Regular"
+    icon: CLOCK
+    description:
+      - "<gray>Play for {amount} minutes (not AFK)."
+  trader:
+    type: TRADE
+    amount: 8
+    xp: 400
+    weight: 5
+    name: "<green>Merchant"
+    icon: EMERALD
+    description:
+      - "<gray>Trade with villagers {amount} times."
+  vip-miner:
+    type: BREAK_BLOCK
+    targets: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
+    amount: 6
+    xp: 800
+    weight: 6
+    premium: true
+    name: "<gold>Gem Seeker"
+    icon: DIAMOND
+    description:
+      - "<gray>Mine {amount} diamond or emerald ores."
+      - "<gold>Premium challenge"
+
+weekly:
+  deep-miner:
+    type: BREAK_BLOCK
+    targets: ["*_ORE", ANCIENT_DEBRIS]
+    amount: 300
+    xp: 3000
+    weight: 10
+    name: "<aqua>Deep Miner"
+    icon: DIAMOND_PICKAXE
+    description:
+      - "<gray>Mine {amount} ores."
+  monster-hunter:
+    type: KILL_MOB
+    targets: [ZOMBIE, HUSK, DROWNED, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, ENDERMAN, WITCH]
+    amount: 300
+    xp: 3000
+    weight: 10
+    name: "<red>Monster Hunter"
+    icon: IRON_SWORD
+    description:
+      - "<gray>Kill {amount} hostile mobs."
+  harvest-week:
+    type: HARVEST
+    amount: 1500
+    xp: 2800
+    weight: 9
+    name: "<yellow>Harvest Season"
+    icon: HAY_BLOCK
+    description:
+      - "<gray>Harvest {amount} ripe crops."
+  master-angler:
+    type: FISH
+    amount: 150
+    xp: 2800
+    weight: 8
+    name: "<aqua>Master Angler"
+    icon: TROPICAL_FISH
+    description:
+      - "<gray>Catch {amount} things while fishing."
+  architect:
+    type: PLACE_BLOCK
+    amount: 3000
+    xp: 2500
+    weight: 8
+    name: "<gold>Architect"
+    icon: SCAFFOLDING
+    description:
+      - "<gray>Place {amount} blocks."
+  forester:
+    type: BREAK_BLOCK
+    targets: ["*_LOG", "*_STEM"]
+    amount: 640
+    xp: 2600
+    weight: 9
+    name: "<#b5835a>Forester"
+    icon: DIAMOND_AXE
+    description:
+      - "<gray>Chop {amount} logs."
+  enchanter:
+    type: ENCHANT
+    amount: 15
+    xp: 2800
+    weight: 7
+    name: "<light_purple>Enchanter"
+    icon: ENCHANTING_TABLE
+    description:
+      - "<gray>Enchant {amount} items."
+  nether-trip:
+    type: KILL_MOB
+    targets: [BLAZE, WITHER_SKELETON, GHAST, MAGMA_CUBE, PIGLIN, HOGLIN]
+    amount: 60
+    xp: 3200
+    weight: 7
+    name: "<dark_red>Nether Raider"
+    icon: BLAZE_ROD
+    description:
+      - "<gray>Kill {amount} Nether mobs."
+  marathon:
+    type: WALK
+    amount: 20000
+    xp: 2500
+    weight: 6
+    name: "<green>Marathon"
+    icon: DIAMOND_BOOTS
+    description:
+      - "<gray>Walk {amount} blocks."
+  dedicated:
+    type: PLAY_TIME
+    amount: 420
+    xp: 3000
+    weight: 9
+    name: "<yellow>Dedicated"
+    icon: CLOCK
+    description:
+      - "<gray>Play for {amount} minutes (not AFK)."
+  pvp-week:
+    type: KILL_PLAYER
+    amount: 25
+    xp: 3000
+    weight: 0
+    name: "<red>Gladiator"
+    icon: NETHERITE_SWORD
+    description:
+      - "<gray>Kill {amount} players."
+      - "<dark_gray>(weight 0: turn it on for PvP servers)"
+  premium-week:
+    type: KILL_MOB
+    targets: [ENDERMAN]
+    amount: 100
+    xp: 4500
+    weight: 6
+    premium: true
+    name: "<gold>End Stalker"
+    icon: ENDER_EYE
+    description:
+      - "<gray>Kill {amount} endermen."
+      - "<gold>Premium challenge"
+
+season:
+  first-steps:
+    type: PLAY_TIME
+    amount: 600
+    xp: 5000
+    name: "<yellow>Settle In"
+    icon: OAK_SAPLING
+    description:
+      - "<gray>Play for {amount} minutes this season."
+  diamonds:
+    type: BREAK_BLOCK
+    targets: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE]
+    amount: 100
+    xp: 10000
+    name: "<aqua>Diamond Rush"
+    icon: DIAMOND_ORE
+    description:
+      - "<gray>Mine {amount} diamond ores this season."
+  debris:
+    type: BREAK_BLOCK
+    targets: [ANCIENT_DEBRIS]
+    amount: 32
+    xp: 10000
+    name: "<dark_red>Netherite Seeker"
+    icon: ANCIENT_DEBRIS
+    description:
+      - "<gray>Mine {amount} ancient debris this season."
+  exterminator:
+    type: KILL_MOB
+    amount: 2500
+    xp: 12000
+    name: "<red>Exterminator"
+    icon: NETHERITE_SWORD
+    description:
+      - "<gray>Kill {amount} mobs this season."
+  wither:
+    type: KILL_MOB
+    targets: [WITHER]
+    amount: 1
+    xp: 8000
+    name: "<dark_gray>Wither Slayer"
+    icon: WITHER_SKELETON_SKULL
+    description:
+      - "<gray>Defeat the Wither."
+  dragon:
+    type: KILL_MOB
+    targets: [ENDER_DRAGON]
+    amount: 1
+    xp: 8000
+    name: "<light_purple>Dragon Slayer"
+    icon: DRAGON_HEAD
+    description:
+      - "<gray>Defeat the Ender Dragon."
+  farmer-life:
+    type: HARVEST
+    amount: 10000
+    xp: 10000
+    name: "<yellow>Farm Life"
+    icon: GOLDEN_HOE
+    description:
+      - "<gray>Harvest {amount} ripe crops this season."
+  explorer:
+    type: WALK
+    amount: 100000
+    xp: 8000
+    name: "<green>Explorer"
+    icon: FILLED_MAP
+    description:
+      - "<gray>Walk {amount} blocks this season."
+  big-catch:
+    type: FISH
+    amount: 750
+    xp: 9000
+    name: "<aqua>Big Catch"
+    icon: FISHING_ROD
+    description:
+      - "<gray>Catch {amount} things this season."

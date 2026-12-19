@@ -1,0 +1,626 @@
+config-version: 1
+
+# RexBattlePass
+# Seasons, tiers and rewards live in seasons.yml. Daily, weekly and season challenges live in challenges.yml.
+# Text uses MiniMessage (<gold>, <#ff9900>, <bold>) and also understands &6 style codes.
+# PlaceholderAPI placeholders work in menu text when PlaceholderAPI is installed.
+
+settings:
+  # Time zone for season dates and challenge resets, for example Europe/Bucharest. Empty = the server's time zone.
+  timezone: ""
+  # short = 12.5K, full = 12,500
+  number-format: short
+  # How money looks in messages and menus. {amount} is the formatted number.
+  currency-format: "${amount}"
+  # Worlds where no XP and no challenge progress counts.
+  disabled-worlds: []
+  # Progress made in creative or spectator mode doesn't count.
+  ignore-creative: true
+  # Minutes between saves of changed player data. Data is also saved when a player leaves.
+  save-interval-minutes: 3
+  # Give tier rewards the moment a tier is reached, instead of letting players click them in /bp.
+  auto-claim: false
+  # Reward items that don't fit in the inventory: "stash" keeps them in /bp stash, "drop" drops them at the player's feet.
+  full-inventory: stash
+  # When a season ends, rewards a player reached but never claimed go to their stash the next time they join.
+  deliver-unclaimed-after-season: true
+  # Remind players on join when they have rewards waiting.
+  remind-unclaimed-on-join: true
+
+storage:
+  # sqlite (one file, no setup) or mysql (MySQL or MariaDB, needed to share progress across a network).
+  type: sqlite
+  table-prefix: "bp_"
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ""
+    pool-size: 6
+    properties:
+      useSSL: "false"
+      allowPublicKeyRetrieval: "true"
+      characterEncoding: "utf8"
+  # With MySQL, how often online players' XP and premium are read back from the database, so XP given on another
+  # server or by a store command while the player is online shows up. 0 = never.
+  sync-seconds: 60
+  # With MySQL on a network, wait this many ticks after a join before loading, so the server the player came
+  # from can finish saving first.
+  join-load-delay-ticks: 20
+
+premium:
+  # Players with this permission have the premium pass in every season (works with LuckPerms, ranks, etc.).
+  permission: rexbattlepass.premium
+  # Buying premium in /bp with Vault money. Turn off if you sell it in a web store with "/bp admin premium give {player}".
+  purchase:
+    enabled: true
+    price: 50000
+  # Shown in the premium menu when in-game buying is off.
+  store-link: "store.example.com"
+  # Premium players get this many extra daily challenges.
+  extra-daily-challenges: 1
+  # XP multiplier for premium players. 1.0 = none.
+  xp-multiplier: 1.0
+  # Console commands run when a player gets premium, by buying it or from an admin. {player} {uuid} {season}
+  unlock-commands: []
+  # Tell everyone when a player buys premium.
+  broadcast-purchase: true
+
+tier-skip:
+  # Let players buy tiers with Vault money in the premium menu.
+  enabled: true
+  # Price of one tier.
+  price-per-tier: 7500
+  # Players can't skip past this tier. 0 = up to the last tier.
+  max-tier: 0
+
+xp:
+  # Show XP gains in the action bar.
+  actionbar: true
+  # Show a progress bar at the top of the screen for a few seconds after gaining XP.
+  bossbar:
+    enabled: true
+    seconds: 4
+    # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+    color: YELLOW
+  # Most XP a player can earn per day from the activity sources below. Challenges, bonuses and admin commands are
+  # never capped. 0 = no limit.
+  daily-activity-cap: 0
+  # Permission multipliers. A player gets the highest one they have. Stacks with premium, boosters and catch-up.
+  multipliers:
+    vip:
+      permission: rexbattlepass.multiplier.vip
+      value: 1.1
+    mvp:
+      permission: rexbattlepass.multiplier.mvp
+      value: 1.25
+  # Players who fall behind (fewer tiers than the season's progress suggests) earn extra XP until they catch up.
+  catch-up:
+    enabled: true
+    # How many tiers behind a player may be before the bonus starts.
+    grace-tiers: 5
+    multiplier: 1.5
+  # XP for everyday activity. "xp" XP is given for every "every" units. targets narrows what counts
+  # (material or entity names, * matches any text). Remove a source or set enabled: false to turn it off.
+  sources:
+    play-time:
+      enabled: true
+      # Minutes online. AFK players earn nothing (see anti-abuse.afk-minutes).
+      xp: 4
+      every: 1
+    break-block:
+      enabled: true
+      xp: 1
+      every: 30
+      targets: ["*_ORE", "ANCIENT_DEBRIS", "STONE", "DEEPSLATE", "*_LOG", "NETHERRACK"]
+    harvest:
+      enabled: true
+      xp: 1
+      every: 15
+    kill-mob:
+      enabled: true
+      xp: 2
+      every: 1
+    kill-player:
+      enabled: true
+      xp: 10
+      every: 1
+    fish:
+      enabled: true
+      xp: 3
+      every: 1
+    craft:
+      enabled: false
+      xp: 1
+      every: 20
+    smelt:
+      enabled: false
+      xp: 1
+      every: 20
+    enchant:
+      enabled: true
+      xp: 5
+      every: 1
+    breed:
+      enabled: true
+      xp: 2
+      every: 1
+    trade:
+      enabled: true
+      xp: 3
+      every: 1
+    walk:
+      enabled: false
+      xp: 1
+      every: 200
+
+anti-abuse:
+  # Blocks a player placed don't count when broken. Ripe crops always count.
+  ignore-placed-blocks: true
+  placed-block-memory-minutes: 180
+  # Mobs from spawners count for XP and challenges.
+  count-spawner-mobs: false
+  # Killing the same player again within this many seconds doesn't count. 0 = off.
+  player-kill-cooldown-seconds: 300
+  # Walking only counts on foot (not flying, gliding or riding).
+  walk-on-foot-only: true
+  # Players who don't move, chat or run commands for this many minutes earn no play time XP. 0 = off.
+  afk-minutes: 5
+
+challenges:
+  daily:
+    # How many daily challenges each player gets from the daily pool.
+    amount: 3
+    reset-time: "00:00"
+  weekly:
+    amount: 4
+    reset-day: MONDAY
+    reset-time: "00:00"
+  # Players can swap a daily challenge for a new one by right-clicking it in /bp challenges.
+  reroll:
+    enabled: true
+    per-day: 1
+    # Vault money per reroll. 0 = free.
+    price: 2500
+  # Show challenge progress in the action bar.
+  progress-actionbar: true
+
+boosters:
+  # Tell everyone when a booster starts and ends.
+  announce: true
+
+notifications:
+  # Title when a player reaches a new tier.
+  tier-up-title: true
+  # Tiers that are announced to everyone online.
+  broadcast-tiers: [25, 50, 75, 100]
+
+leaderboard:
+  size: 10
+  refresh-minutes: 5
+
+progress-bar:
+  length: 20
+  symbol: "|"
+  done-color: "<gold>"
+  left-color: "<dark_gray>"
+
+menus:
+  pass:
+    title: "<dark_gray>{season} <gray>· Tier {tier}"
+    filler: BLACK_STAINED_GLASS_PANE
+    # One column per tier. The three lists must be the same length.
+    free-slots: [10, 11, 12, 13, 14, 15, 16]
+    marker-slots: [19, 20, 21, 22, 23, 24, 25]
+    premium-slots: [28, 29, 30, 31, 32, 33, 34]
+    # Item for a tier side without a reward. Empty = the filler.
+    empty-material: LIGHT_GRAY_STAINED_GLASS_PANE
+    free-label:
+      slot: 9
+      material: LIME_DYE
+      name: "<green><bold>FREE"
+      lore:
+        - "<gray>Rewards everyone gets."
+    premium-label:
+      slot: 27
+      material: GOLD_INGOT
+      name: "<gold><bold>PREMIUM"
+      lore:
+        - "<gray>Rewards for premium pass holders."
+        - "{premium_status}"
+    reward:
+      name: "{reward_name}"
+      # {rewards} on its own line expands to the reward lines.
+      lore:
+        - "<dark_gray>Tier {tier} · {track}"
+        - ""
+        - "{rewards}"
+        - ""
+        - "{status}"
+      status-claimable: "<green>▶ Click to claim"
+      status-claimed: "<dark_green>✔ Claimed"
+      status-locked: "<red>✖ Reach tier {tier} to unlock"
+      status-premium: "<gold>✖ Premium pass needed"
+      glow-claimable: true
+    marker:
+      reached: LIME_STAINED_GLASS_PANE
+      current: YELLOW_STAINED_GLASS_PANE
+      locked: RED_STAINED_GLASS_PANE
+      name: "<white>Tier {tier}"
+      lore:
+        - "{marker_status}"
+      status-reached: "<green>Reached"
+      status-current: "<yellow>{xp_in_tier}/{xp_next} XP to tier {next_tier}"
+      status-locked: "<gray>{xp_left} XP left"
+    buttons:
+      info:
+        slot: 4
+        material: NETHER_STAR
+        name: "<gold><bold>{season}"
+        lore:
+          - "<gray>Ends in <white>{season_ends}"
+          - ""
+          - "<gray>Tier <white>{tier}<gray>/<white>{max_tier}"
+          - "{bar}"
+          - "<gray>{xp_in_tier}/{xp_next} XP to the next tier"
+          - ""
+          - "<gray>XP multiplier: <white>{multiplier}"
+          - "{booster_line}"
+      previous:
+        slot: 45
+        material: ARROW
+        name: "<yellow>« Previous tiers"
+      challenges:
+        slot: 46
+        material: WRITABLE_BOOK
+        name: "<aqua>Challenges"
+        lore:
+          - "<gray>Daily: <white>{daily_done}/{daily_total}"
+          - "<gray>Weekly: <white>{weekly_done}/{weekly_total}"
+          - "<gray>Season: <white>{season_done}/{season_total}"
+          - ""
+          - "<yellow>Click to open"
+      claim-all:
+        slot: 47
+        material: CHEST_MINECART
+        name: "<green>Claim all"
+        lore:
+          - "<gray>Rewards waiting: <white>{claimable}"
+      stash:
+        slot: 48
+        material: ENDER_CHEST
+        name: "<light_purple>Reward stash"
+        lore:
+          - "<gray>Items that didn't fit in your inventory."
+          - "<gray>Waiting: <white>{stash}"
+      progress:
+        slot: 49
+        material: PLAYER_HEAD
+        name: "<gold>{player}"
+        lore:
+          - "<gray>Tier <white>{tier}<gray>/<white>{max_tier}"
+          - "<gray>Total XP: <white>{xp}"
+          - "<gray>Pass: {premium_status}"
+          - "{bonus_line}"
+      premium:
+        slot: 50
+        material: GOLD_BLOCK
+        name: "<gold>Premium pass & tiers"
+        lore:
+          - "{premium_status}"
+          - ""
+          - "<yellow>Click to open"
+      top:
+        slot: 51
+        material: GOLDEN_HELMET
+        name: "<yellow>Top players"
+        lore:
+          - "<gray>See who is furthest this season."
+      close:
+        slot: 52
+        material: BARRIER
+        name: "<red>Close"
+      next:
+        slot: 53
+        material: ARROW
+        name: "<yellow>Next tiers »"
+  challenges:
+    title: "<dark_gray>Challenges"
+    rows: 6
+    filler: BLACK_STAINED_GLASS_PANE
+    daily-slots: [10, 11, 12, 13, 14, 15, 16]
+    weekly-slots: [28, 29, 30, 31, 32, 33, 34]
+    challenge:
+      name: "{name}"
+      lore:
+        - "{description}"
+        - ""
+        - "<gray>Progress: <white>{progress}/{goal}"
+        - "{bar}"
+        - ""
+        - "<gray>Reward: <gold>{xp} XP"
+        - "{extra}"
+        - "{status}"
+      status-open: "<yellow>In progress"
+      status-open-reroll: "<dark_gray>Right-click to swap it ({reroll_price})"
+      status-done: "<green>✔ Done"
+      status-locked: "<gold>✖ Premium pass needed"
+      done-material: ""
+      glow-done: true
+    buttons:
+      daily-header:
+        slot: 4
+        material: CLOCK
+        name: "<yellow>Daily challenges"
+        lore:
+          - "<gray>Done: <white>{done}/{total}"
+          - "<gray>New challenges in <white>{reset}"
+      weekly-header:
+        slot: 22
+        material: COMPASS
+        name: "<light_purple>Weekly challenges"
+        lore:
+          - "<gray>Done: <white>{done}/{total}"
+          - "<gray>New challenges in <white>{reset}"
+      season:
+        slot: 40
+        material: ENCHANTED_BOOK
+        name: "<gold>Season challenges"
+        lore:
+          - "<gray>Done: <white>{done}/{total}"
+          - "<gray>They last until the season ends."
+          - ""
+          - "<yellow>Click to open"
+      back:
+        slot: 49
+        material: ARROW
+        name: "<yellow>« Back to the pass"
+  season-challenges:
+    title: "<dark_gray>Season challenges"
+    rows: 6
+    filler: BLACK_STAINED_GLASS_PANE
+    slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    buttons:
+      previous:
+        slot: 45
+        material: ARROW
+        name: "<yellow>« Previous page"
+      back:
+        slot: 49
+        material: ARROW
+        name: "<yellow>« Back to challenges"
+      next:
+        slot: 53
+        material: ARROW
+        name: "<yellow>Next page »"
+  premium:
+    title: "<dark_gray>Premium pass"
+    rows: 3
+    filler: BLACK_STAINED_GLASS_PANE
+    buttons:
+      buy:
+        slot: 11
+        material: GOLD_BLOCK
+        name: "<gold><bold>Get the premium pass"
+        lore:
+          - "<gray>Unlocks the premium reward row,"
+          - "<gray>including tiers you already reached."
+          - "<gray>Extra daily challenges: <white>{extra_daily}"
+          - ""
+          - "<gray>Price: <gold>{price}"
+          - ""
+          - "{buy_status}"
+      owned:
+        slot: 11
+        material: GOLD_BLOCK
+        name: "<gold><bold>You have the premium pass"
+        lore:
+          - "<green>All premium rewards are yours to claim."
+      store:
+        slot: 11
+        material: GOLD_BLOCK
+        name: "<gold><bold>Get the premium pass"
+        lore:
+          - "<gray>Available at <white>{store}"
+      skip-one:
+        slot: 14
+        material: FEATHER
+        name: "<aqua>Skip 1 tier"
+        lore:
+          - "<gray>Price: <gold>{price}"
+          - "<yellow>Click to buy"
+      skip-five:
+        slot: 15
+        material: FIREWORK_ROCKET
+        name: "<aqua>Skip 5 tiers"
+        lore:
+          - "<gray>Price: <gold>{price}"
+          - "<yellow>Click to buy"
+      back:
+        slot: 22
+        material: ARROW
+        name: "<yellow>« Back to the pass"
+    confirm:
+      title: "<dark_gray>Confirm: {what}"
+      yes:
+        material: LIME_CONCRETE
+        name: "<green>Buy for {price}"
+      no:
+        material: RED_CONCRETE
+        name: "<red>Cancel"
+  top:
+    title: "<dark_gray>Top players · {season}"
+    rows: 4
+    filler: BLACK_STAINED_GLASS_PANE
+    slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
+    entry:
+      name: "<gold>#{rank} <white>{player}"
+      lore:
+        - "<gray>Tier <white>{tier}"
+        - "<gray>XP: <white>{xp}"
+    back:
+      slot: 31
+      material: ARROW
+      name: "<yellow>« Back to the pass"
+  stash:
+    title: "<dark_gray>Reward stash"
+    rows: 6
+    hint:
+      - ""
+      - "<yellow>Click to take it"
+    back:
+      slot: 49
+      material: ARROW
+      name: "<yellow>« Back to the pass"
+
+# Vanilla sound keys, for example entity.player.levelup
+sounds:
+  open:
+    enabled: true
+    sound: item.book.page_turn
+    volume: 0.8
+    pitch: 1.0
+  xp:
+    enabled: false
+    sound: entity.experience_orb.pickup
+    volume: 0.4
+    pitch: 1.6
+  tier-up:
+    enabled: true
+    sound: entity.player.levelup
+    volume: 1.0
+    pitch: 1.1
+  claim:
+    enabled: true
+    sound: entity.item.pickup
+    volume: 1.0
+    pitch: 0.9
+  challenge-complete:
+    enabled: true
+    sound: ui.toast.challenge_complete
+    volume: 0.8
+    pitch: 1.0
+  purchase:
+    enabled: true
+    sound: block.note_block.chime
+    volume: 1.0
+    pitch: 1.2
+  error:
+    enabled: true
+    sound: block.note_block.bass
+    volume: 0.8
+    pitch: 0.6
+
+messages:
+  prefix: "<gray>[<gold>Battle Pass</gold>]</gray> "
+  yes: "<green>Premium"
+  no: "<gray>Free"
+  premium-active: "<green>You have the premium pass."
+  premium-inactive: "<gray>You don't have the premium pass."
+  booster-line: "<gold>Booster: {multiplier} for {time}"
+  bonus-line: "<gray>Bonus rewards waiting: <white>{bonus}"
+  track-free: "Free"
+  track-premium: "Premium"
+  help-header: "<prefix><white>RexBattlePass"
+  help:
+    - "<gray>/bp <dark_gray>- <gray>open the battle pass"
+    - "<gray>/bp challenges <dark_gray>- <gray>your challenges"
+    - "<gray>/bp claim <dark_gray>- <gray>claim every reward you reached"
+    - "<gray>/bp premium <dark_gray>- <gray>premium pass and tier skips"
+    - "<gray>/bp top <dark_gray>- <gray>top players this season"
+    - "<gray>/bp stash <dark_gray>- <gray>items that didn't fit"
+    - "<gray>/bp info <dark_gray>- <gray>your progress in chat"
+  admin-help:
+    - "<gray>/bp admin xp <give|take|set> <player> <amount> <dark_gray>- <gray>change XP"
+    - "<gray>/bp admin tier <set|add> <player> <tier> <dark_gray>- <gray>change tier"
+    - "<gray>/bp admin premium <give|take> <player> <dark_gray>- <gray>premium pass"
+    - "<gray>/bp admin progress <player> <type> <target> <amount> <dark_gray>- <gray>move challenges"
+    - "<gray>/bp admin complete <player> <challenge> <dark_gray>- <gray>finish a challenge"
+    - "<gray>/bp admin reroll <player> <dark_gray>- <gray>new daily and weekly challenges"
+    - "<gray>/bp admin unclaim <player> <tier> <free|premium> <dark_gray>- <gray>let a reward be claimed again"
+    - "<gray>/bp admin reset <player> <dark_gray>- <gray>wipe a player's season"
+    - "<gray>/bp admin booster <start|stop|info> [multiplier] [time] <dark_gray>- <gray>server XP boost"
+    - "<gray>/bp admin season <dark_gray>- <gray>season info"
+    - "<gray>/bp reload <dark_gray>- <gray>reload the config files"
+  no-permission: "<prefix><red>You can't do that."
+  players-only: "<prefix><red>Only a player can do that."
+  unknown-player: "<prefix><red>No player called {player} has played here."
+  invalid-number: "<prefix><red>{value} is not a valid number."
+  loading: "<prefix><gray>Your battle pass is still loading. Try again in a moment."
+  no-season: "<prefix><gray>No season is running right now."
+  no-season-next: "<prefix><gray>No season is running right now. The next one, {season}, starts in {time}."
+  reload: "<prefix><green>RexBattlePass reloaded: {seasons} season(s), {challenges} challenge(s)."
+  reload-errors: "<prefix><yellow>Some lines in the config were skipped. See the console for details."
+  info:
+    - "<prefix><gold>{season} <gray>· ends in <white>{season_ends}"
+    - "<gray>Tier <white>{tier}<gray>/<white>{max_tier} <dark_gray>· <gray>Pass: {premium_status}"
+    - "{bar} <gray>{xp_in_tier}/{xp_next} XP"
+    - "<gray>Rewards waiting: <white>{claimable}"
+  xp-gain-actionbar: "<gold>+{xp} Battle Pass XP <dark_gray>· <gray>Tier {tier} {bar}"
+  bossbar: "<gold>Tier {tier} <gray>· <white>{xp_in_tier}/{xp_next} XP"
+  bossbar-max: "<gold>Tier {tier} <gray>· <white>max tier reached"
+  tier-up-title: "<gold><bold>TIER {tier}"
+  tier-up-subtitle: "<gray>{season}"
+  tier-up: "<prefix><gold>You reached tier {tier}!<gray> Claim your rewards in <white>/bp<gray>."
+  tier-up-auto: "<prefix><gold>You reached tier {tier}!"
+  tier-broadcast: "<prefix><white>{player} <gray>reached <gold>tier {tier}<gray> in {season}!"
+  max-tier: "<prefix><gold>You reached the last tier of {season}!"
+  claimed: "<prefix><green>Claimed the tier {tier} {track} reward."
+  claimed-many: "<prefix><green>Claimed {count} reward(s)."
+  claimed-bonus: "<prefix><green>Claimed {count} bonus reward(s)."
+  nothing-to-claim: "<prefix><gray>You have no rewards waiting."
+  already-claimed: "<prefix><gray>You already claimed that reward."
+  tier-locked: "<prefix><red>Reach tier {tier} first."
+  premium-needed: "<prefix><gold>That reward needs the premium pass. <white>/bp premium"
+  claim-failed: "<prefix><red>Something went wrong saving your claim. Nothing was taken; try again."
+  unclaimed-reminder: "<prefix><green>You have {count} reward(s) waiting. <white>/bp"
+  stash-added: "<prefix><yellow>Your inventory is full, so {count} item(s) went to <white>/bp stash<yellow>."
+  stash-dropped: "<prefix><yellow>Your inventory is full, so {count} item(s) were dropped at your feet."
+  stash-empty: "<prefix><gray>Your stash is empty."
+  stash-full-inventory: "<prefix><red>Make room in your inventory first."
+  stash-reminder: "<prefix><yellow>You have {count} item(s) in your reward stash. <white>/bp stash"
+  season-leftovers: "<prefix><green>{season} ended. {count} reward(s) you reached but didn't claim were given to you."
+  season-started: "<prefix><gold>A new season has started: {season}! <white>/bp"
+  season-ended: "<prefix><gray>{season} has ended."
+  challenge-complete: "<prefix><green>Challenge done: {name} <gold>+{xp} XP"
+  challenge-progress: "{name} <gray>{progress}/{goal}"
+  new-daily: "<prefix><gray>You have new daily challenges. <white>/bp challenges"
+  new-weekly: "<prefix><gray>You have new weekly challenges. <white>/bp challenges"
+  reroll-done: "<prefix><green>Swapped for a new challenge: {name}"
+  reroll-limit: "<prefix><red>You can't swap more challenges today."
+  reroll-disabled: "<prefix><red>Swapping challenges is turned off."
+  reroll-none: "<prefix><red>There is no other challenge to swap to."
+  not-enough-money: "<prefix><red>You need {price} for that."
+  no-economy: "<prefix><red>Buying with money is not available on this server."
+  premium-bought: "<prefix><gold>You now have the premium pass for {season}!"
+  premium-broadcast: "<prefix><white>{player} <gray>got the <gold>premium pass<gray>!"
+  premium-owned: "<prefix><gray>You already have the premium pass."
+  premium-store: "<prefix><gray>Get the premium pass at <white>{store}"
+  premium-given: "<prefix><gold>You got the premium pass for {season}!"
+  skip-bought: "<prefix><green>Skipped {count} tier(s). You are now tier {tier}."
+  skip-max: "<prefix><red>You can't skip any further."
+  skip-disabled: "<prefix><red>Tier skips are turned off."
+  booster-started: "<prefix><gold>{multiplier} Battle Pass XP for {time}!"
+  booster-ended: "<prefix><gray>The XP booster has ended."
+  booster-info: "<prefix><gray>Booster: <white>{multiplier} <gray>for <white>{time}"
+  booster-none: "<prefix><gray>No booster is running."
+  admin-xp: "<prefix><gray>{player} now has <white>{xp} XP<gray> (tier {tier})."
+  admin-xp-offline: "<prefix><gray>Changed {player}'s XP by <white>{amount}<gray> while offline."
+  admin-xp-set-offline: "<prefix><red>{player} must be online to set XP. Use give or take for offline players."
+  admin-tier: "<prefix><gray>{player} is now tier <white>{tier}<gray>."
+  admin-premium-give: "<prefix><gray>Gave {player} the premium pass for {season}."
+  admin-premium-take: "<prefix><gray>Took the premium pass from {player} for {season}."
+  admin-reset: "<prefix><gray>Reset {player}'s progress in {season}."
+  admin-unclaim: "<prefix><gray>{player} can claim tier {tier} {track} again."
+  admin-progress: "<prefix><gray>Added {amount} {type} progress for {player}."
+  admin-complete: "<prefix><gray>Finished {challenge} for {player}."
+  admin-no-challenge: "<prefix><red>{player} has no open challenge called {challenge}."
+  admin-reroll: "<prefix><gray>Gave {player} new daily and weekly challenges."
+  admin-offline: "<prefix><red>{player} must be online for that."
+  admin-failed: "<prefix><red>That didn't work: {error}"
+  admin-season:
+    - "<prefix><white>Season: <gold>{season} <gray>({season_id})"
+    - "<gray>Ends in <white>{season_ends}<gray>, {max_tier} tiers, {players} player(s) with XP"
+    - "<gray>Next season: <white>{next}"
+  usage: "<prefix><gray>Use <white>{usage}"
