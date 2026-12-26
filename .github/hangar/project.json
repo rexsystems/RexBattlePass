@@ -1,0 +1,27 @@
+{
+  "name": "RexBattlePass",
+  "repo": "rexsystems/RexBattlePass",
+  "description": "Seasonal battle pass with free and premium tiers, challenges, boosters and a reward stash",
+  "category": "gameplay",
+  "keywords": [
+    "battlepass",
+    "seasons",
+    "challenges",
+    "rewards",
+    "tiers"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
