@@ -90,6 +90,8 @@ bp admin premium give {player}
 
 It works whether the player is online or not.
 
+If you sell premium for real money, keep the rewards within Mojang's Minecraft Usage Guidelines, which limit what a server may sell. Cosmetic rewards are the safe choice.
+
 ## Linking RexQuests and other plugins
 
 Any plugin that runs console commands can give battle pass XP:
